@@ -97,7 +97,7 @@ class Figure:
     Class representing a figure (a page of a fault tree).
     """
     id_: str
-    label: str
+    label: Optional[str]
     top_node: 'Node'
     graphics: list[Graphic]
 
@@ -106,6 +106,7 @@ class Figure:
         gate_from_id = {gate.id_: gate for gate in fault_tree.gates}
 
         # Recursive instantiation
+        assert gate.id_ is not None
         top_node = Node(gate.id_, time_index, fault_tree, event_from_id, gate_from_id, parent_node=None)
 
         # Recursive sizing and positioning
@@ -114,6 +115,8 @@ class Figure:
         top_node.determine_position_recursive()
 
         # Graphics assembly
+        assert top_node.bounding_width is not None
+        assert top_node.reachable_nodes is not None
         time_header_graphic = TimeHeaderGraphic(time_index, fault_tree, top_node.bounding_width)
         node_graphics = [
             graphic for node in top_node.reachable_nodes
@@ -121,6 +124,7 @@ class Figure:
         ]
 
         # Finalisation
+        assert top_node.source_object.id_ is not None
         self.id_ = top_node.source_object.id_
         self.label = top_node.source_object.label
         self.top_node = top_node
@@ -136,6 +140,9 @@ class Figure:
         bounding_width = self.top_node.bounding_width
         bounding_height = self.top_node.bounding_height
         graphics = self.graphics
+
+        assert bounding_width is not None
+        assert bounding_height is not None
 
         return figure_svg_content(bounding_width, bounding_height, graphics)
 
@@ -154,7 +161,7 @@ class Node:
     fault_tree: 'FaultTree'
     source_object: 'Object'
     input_nodes: list['Node']
-    parent_node: 'Node'
+    parent_node: Optional['Node']
 
     reachable_nodes: Optional[list['Node']]
     bounding_width: Optional[int]
@@ -163,7 +170,8 @@ class Node:
     y: Optional[int]
 
     def __init__(self, id_: str, time_index: int, fault_tree: 'FaultTree',
-                 event_from_id: dict[str, 'Event'], gate_from_id: dict[str, 'Gate'], parent_node: Optional['Node']):
+                 event_from_id: dict[Optional[str], 'Event'], gate_from_id: dict[Optional[str], 'Gate'],
+                 parent_node: Optional['Node']):
         if id_ in event_from_id:
             source_object = event_from_id[id_]
             input_nodes = []
