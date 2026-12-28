@@ -861,9 +861,13 @@ class Event(Object):
 
     @memoise('actual_model_type')
     def determine_actual_model_type(self, model_from_id: dict[Optional[str], Model]) -> ModelType:
-        model_owner = model_from_id.get(self.model_id, self)
-        assert model_owner.model_type is not None
-        return model_owner.model_type
+        try:
+            model = model_from_id[self.model_id]
+        except KeyError:
+            assert self.model_type is not None
+            return self.model_type
+
+        return model.model_type
 
     @memoise('parameter_samples')
     def generate_parameter_samples(self, model_from_id: dict[Optional[str], Model],
