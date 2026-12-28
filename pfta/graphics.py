@@ -146,6 +146,7 @@ class TimeHeaderGraphic(Graphic):
 
         time_value = format_number(self.time, significant_figures=self.significant_figures,
                                    scientific_exponent_threshold=self.scientific_exponent)
+        assert time_value is not None
         time_quantity = format_quantity(time_value, self.time_unit)
         content = escape_xml(f't = {time_quantity}')
 
@@ -157,6 +158,9 @@ class LabelConnectorGraphic(Graphic):
     y: int
 
     def __init__(self, node: 'Node'):
+        assert node.x is not None
+        assert node.y is not None
+
         self.x = node.x
         self.y = node.y
 
@@ -176,6 +180,9 @@ class InputConnectorsGraphic(Graphic):
     input_nodes: list['Node']
 
     def __init__(self, node: 'Node'):
+        assert node.x is not None
+        assert node.y is not None
+
         self.x = node.x
         self.y = node.y
         self.input_nodes = node.input_nodes
@@ -218,6 +225,7 @@ class InputConnectorsGraphic(Graphic):
         centre_count = 0
 
         for input_node in input_nodes:
+            assert input_node.x is not None
             if input_node.x < symbol_centre:
                 left_count += 1
             elif input_node.x > symbol_centre:
@@ -230,6 +238,9 @@ class InputConnectorsGraphic(Graphic):
     @staticmethod
     def connector_coordinates(input_node: 'Node', slot_bias: float, bus_bias: float,
                               symbol_centre: int, symbol_middle: int, bus_middle: int) -> list[tuple[int, int]]:
+        assert input_node.x is not None
+        assert input_node.y is not None
+
         slot_x = round(symbol_centre + slot_bias * SYMBOL_SLOTS_HALF_WIDTH)
         bus_y = round(bus_middle + bus_bias * INPUT_CONNECTOR_BUS_HALF_HEIGHT)
         input_label_centre = input_node.x
@@ -252,6 +263,9 @@ class LabelBoxGraphic(Graphic):
     y: int
 
     def __init__(self, node: 'Node'):
+        assert node.x is not None
+        assert node.y is not None
+
         self.x = node.x
         self.y = node.y
 
@@ -267,9 +281,12 @@ class LabelBoxGraphic(Graphic):
 class LabelTextGraphic(Graphic):
     x: int
     y: int
-    label: str
+    label: Optional[str]
 
     def __init__(self, node: 'Node'):
+        assert node.x is not None
+        assert node.y is not None
+
         self.x = node.x
         self.y = node.y
         self.label = node.source_object.label
@@ -311,6 +328,9 @@ class IdentifierBoxGraphic(Graphic):
     y: int
 
     def __init__(self, node: 'Node'):
+        assert node.x is not None
+        assert node.y is not None
+
         self.x = node.x
         self.y = node.y
 
@@ -329,6 +349,10 @@ class IdentifierTextGraphic(Graphic):
     id_: str
 
     def __init__(self, node: 'Node'):
+        assert node.x is not None
+        assert node.y is not None
+        assert node.source_object.id_ is not None
+
         self.x = node.x
         self.y = node.y
         self.id_ = node.source_object.id_
@@ -348,6 +372,9 @@ class SymbolGraphic(Graphic):
     vote_threshold: Optional[int]
 
     def __init__(self, node: 'Node'):
+        assert node.x is not None
+        assert node.y is not None
+
         self.x = node.x
         self.y = node.y
         self.type_ = SymbolGraphic.determine_type(node.parent_node, node.source_object)
@@ -544,6 +571,9 @@ class QuantityBoxGraphic(Graphic):
     y: int
 
     def __init__(self, node: 'Node'):
+        assert node.x is not None
+        assert node.y is not None
+
         self.x = node.x
         self.y = node.y
 
@@ -568,6 +598,12 @@ class QuantityTextGraphic(Graphic):
     scientific_exponent: int
 
     def __init__(self, node: 'Node'):
+        assert node.x is not None
+        assert node.y is not None
+        assert node.source_object.computed_expression is not None
+        assert node.source_object.computed_expected_probabilities is not None
+        assert node.source_object.computed_expected_intensities is not None
+
         self.x = node.x
         self.y = node.y
         self.expression = node.source_object.computed_expression
@@ -594,10 +630,12 @@ class QuantityTextGraphic(Graphic):
 
         probability_value = format_number(self.probability, significant_figures=self.significant_figures,
                                           scientific_exponent_threshold=self.scientific_exponent)
+        assert probability_value is not None
         probability_rhs = escape_xml(probability_value)
 
         intensity_value = format_number(self.intensity, significant_figures=self.significant_figures,
                                         scientific_exponent_threshold=self.scientific_exponent)
+        assert intensity_value is not None
         intensity_quantity = format_quantity(intensity_value, self.time_unit, is_reciprocal=True)
         intensity_rhs = escape_xml(intensity_quantity)
 
