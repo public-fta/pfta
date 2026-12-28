@@ -11,7 +11,7 @@ This is free software with NO WARRANTY etc. etc., see LICENSE.
 import random
 import statistics
 import traceback
-from typing import Any, Optional, Callable
+from typing import Any, Optional, Callable, cast
 
 from pfta.boolean import Term, Expression
 from pfta.common import natural_repr, format_cut_set, natural_join_backticks
@@ -165,25 +165,25 @@ class FaultTree:
             raise ImplementationError(f'bad class {class_}')
 
         # Fault tree property extraction
-        times: list[float] = fault_tree_properties.get('times')
-        time_unit: str = fault_tree_properties.get('time_unit')
-        times_raw: list[str] = fault_tree_properties.get('times_raw')
-        times_line_number: int = fault_tree_properties.get('times_line_number')
-        seed: str = fault_tree_properties.get('seed')
-        sample_size: int = fault_tree_properties.get('sample_size', 1)
-        sample_size_raw: str = fault_tree_properties.get('sample_size_raw')
-        sample_size_line_number: int = fault_tree_properties.get('sample_size_line_number')
-        computational_order: Optional[int] = fault_tree_properties.get('computational_order')
-        computational_tolerance: float = fault_tree_properties.get('computational_tolerance', 0.)
-        computational_tolerance_raw: str = fault_tree_properties.get('computational_tolerance_raw')
-        computational_tolerance_line_number: int = fault_tree_properties.get('computational_tolerance_line_number')
-        significant_figures: int = fault_tree_properties.get('significant_figures', 3)
-        significant_figures_raw: str = fault_tree_properties.get('significant_figures_raw')
-        significant_figures_line_number: int = fault_tree_properties.get('significant_figures_line_number')
-        scientific_exponent: int = fault_tree_properties.get('scientific_exponent', 3)
-        scientific_exponent_raw: str = fault_tree_properties.get('scientific_exponent_raw')
-        scientific_exponent_line_number: int = fault_tree_properties.get('scientific_exponent_line_number')
-        unset_property_line_number: int = fault_tree_properties.get('unset_property_line_number', 1)
+        times = cast(list[float], fault_tree_properties.get('times'))
+        time_unit = cast(str, fault_tree_properties.get('time_unit'))
+        times_raw = cast(list[str], fault_tree_properties.get('times_raw'))
+        times_line_number = cast(int, fault_tree_properties.get('times_line_number'))
+        seed = cast(str, fault_tree_properties.get('seed'))
+        sample_size = cast(int, fault_tree_properties.get('sample_size', 1))
+        sample_size_raw = cast(str, fault_tree_properties.get('sample_size_raw'))
+        sample_size_line_number = cast(int, fault_tree_properties.get('sample_size_line_number'))
+        computational_order = cast(Optional[int], fault_tree_properties.get('computational_order'))
+        computational_tolerance = cast(float, fault_tree_properties.get('computational_tolerance', 0.))
+        computational_tolerance_raw = cast(str, fault_tree_properties.get('computational_tolerance_raw'))
+        computational_tolerance_line_number = cast(int, fault_tree_properties.get('computational_tolerance_line_number'))
+        significant_figures = cast(int, fault_tree_properties.get('significant_figures', 3))
+        significant_figures_raw = cast(str, fault_tree_properties.get('significant_figures_raw'))
+        significant_figures_line_number = cast(int, fault_tree_properties.get('significant_figures_line_number'))
+        scientific_exponent = cast(int, fault_tree_properties.get('scientific_exponent', 3))
+        scientific_exponent_raw = cast(str, fault_tree_properties.get('scientific_exponent_raw'))
+        scientific_exponent_line_number = cast(int, fault_tree_properties.get('scientific_exponent_line_number'))
+        unset_property_line_number = cast(int, fault_tree_properties.get('unset_property_line_number', 1))
 
         # Identifier conveniences
         model_from_id = {model.id_: model for model in models}
