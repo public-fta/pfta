@@ -54,12 +54,14 @@ def format_number(number: Optional[float],
         return '0'
 
     if is_decimal_places_set:
+        assert decimal_places is not None
         if decimal_places < 0:
             raise ValueError('decimal_places must be non-negative')
 
         return f'{number:.{decimal_places}f}'
 
     if is_significant_figures_set:
+        assert significant_figures is not None
         if significant_figures <= 0:
             raise ValueError('significant_figures must be positive')
 
@@ -82,7 +84,7 @@ def format_number(number: Optional[float],
         exponent = int(f'{exponent_sign}{exponent_magnitude}')
 
         force_scientific = abs(exponent) >= scientific_exponent_threshold
-        insufficient_digits_for_unscientific = mantissa_digits[0] != 0 and len(mantissa_digits) - 1 < exponent
+        insufficient_digits_for_unscientific = mantissa_digits[0] != '0' and len(mantissa_digits) - 1 < exponent
 
         if force_scientific or insufficient_digits_for_unscientific:
             return f'{sign_prefix}{mantissa}E{exponent_sign}{exponent_magnitude}'

@@ -11,10 +11,10 @@ This is free software with NO WARRANTY etc. etc., see LICENSE.
 import random
 import statistics
 import traceback
-from typing import Any, Optional
+from typing import Any, Optional, Callable, cast
 
 from pfta.boolean import Term, Expression
-from pfta.common import natural_repr, format_cut_set, natural_join_backticks
+from pfta.common import assert_not_none, natural_repr, format_cut_set, natural_join_backticks
 from pfta.computation import (
     ComputationalCache,
     constant_rate_model_probability, constant_rate_model_intensity,
@@ -34,7 +34,7 @@ def memoise(attribute_name: str):
     """
     Custom decorator `@memoise` for caching the result of a function into a given attribute (initially None).
     """
-    def decorator(function: callable):
+    def decorator(function: Callable):
         def wrapper(self, *args, **kwargs):
             if getattr(self, attribute_name) is None:
                 setattr(self, attribute_name, function(self, *args, **kwargs))
@@ -135,13 +135,17 @@ class FaultTree:
             id_ = parsed_assembly.id_
 
             if id_ in seen_ids:
-                raise DuplicateIdException(parsed_assembly.object_line.number, f'identifier `{id_}` already used')
+                assert (parsed_line := parsed_assembly.object_line) is not None
+                raise DuplicateIdException(parsed_line.number, f'identifier `{id_}` already used')
             else:
                 seen_ids.add(id_)
 
             if class_ == 'FaultTree':
+                assert id_ is None
                 fault_tree_properties = parse_fault_tree_properties(parsed_assembly)
                 continue
+
+            assert id_ is not None
 
             if class_ == 'Model':
                 model_properties = parse_model_properties(parsed_assembly)
@@ -162,25 +166,25 @@ class FaultTree:
             raise ImplementationError(f'bad class {class_}')
 
         # Fault tree property extraction
-        times: list[float] = fault_tree_properties.get('times')
-        time_unit: str = fault_tree_properties.get('time_unit')
-        times_raw: list[str] = fault_tree_properties.get('times_raw')
-        times_line_number: int = fault_tree_properties.get('times_line_number')
-        seed: str = fault_tree_properties.get('seed')
-        sample_size: int = fault_tree_properties.get('sample_size', 1)
-        sample_size_raw: str = fault_tree_properties.get('sample_size_raw')
-        sample_size_line_number: int = fault_tree_properties.get('sample_size_line_number')
-        computational_order: Optional[int] = fault_tree_properties.get('computational_order')
-        computational_tolerance: float = fault_tree_properties.get('computational_tolerance', 0.)
-        computational_tolerance_raw: str = fault_tree_properties.get('computational_tolerance_raw')
-        computational_tolerance_line_number: int = fault_tree_properties.get('computational_tolerance_line_number')
-        significant_figures: int = fault_tree_properties.get('significant_figures', 3)
-        significant_figures_raw: str = fault_tree_properties.get('significant_figures_raw')
-        significant_figures_line_number: int = fault_tree_properties.get('significant_figures_line_number')
-        scientific_exponent: int = fault_tree_properties.get('scientific_exponent', 3)
-        scientific_exponent_raw: str = fault_tree_properties.get('scientific_exponent_raw')
-        scientific_exponent_line_number: int = fault_tree_properties.get('scientific_exponent_line_number')
-        unset_property_line_number: int = fault_tree_properties.get('unset_property_line_number', 1)
+        times = cast(Optional[list[float]], fault_tree_properties.get('times'))
+        time_unit = cast(str, fault_tree_properties.get('time_unit'))
+        times_raw = cast(list[str], fault_tree_properties.get('times_raw'))
+        times_line_number = cast(int, fault_tree_properties.get('times_line_number'))
+        seed = cast(str, fault_tree_properties.get('seed'))
+        sample_size = cast(int, fault_tree_properties.get('sample_size', 1))
+        sample_size_raw = cast(str, fault_tree_properties.get('sample_size_raw'))
+        sample_size_line_number = cast(int, fault_tree_properties.get('sample_size_line_number'))
+        computational_order = cast(Optional[int], fault_tree_properties.get('computational_order'))
+        computational_tolerance = cast(float, fault_tree_properties.get('computational_tolerance', 0.))
+        computational_tolerance_raw = cast(str, fault_tree_properties.get('computational_tolerance_raw'))
+        computational_tolerance_line_number = cast(int, fault_tree_properties.get('computational_tolerance_line_number'))
+        significant_figures = cast(int, fault_tree_properties.get('significant_figures', 3))
+        significant_figures_raw = cast(str, fault_tree_properties.get('significant_figures_raw'))
+        significant_figures_line_number = cast(int, fault_tree_properties.get('significant_figures_line_number'))
+        scientific_exponent = cast(int, fault_tree_properties.get('scientific_exponent', 3))
+        scientific_exponent_raw = cast(str, fault_tree_properties.get('scientific_exponent_raw'))
+        scientific_exponent_line_number = cast(int, fault_tree_properties.get('scientific_exponent_line_number'))
+        unset_property_line_number = cast(int, fault_tree_properties.get('unset_property_line_number', 1))
 
         # Identifier conveniences
         model_from_id = {model.id_: model for model in models}
@@ -205,6 +209,8 @@ class FaultTree:
         FaultTree.validate_event_models(event_from_id, model_from_id)
         FaultTree.validate_gate_inputs(event_from_id, gate_from_id)
         FaultTree.validate_cycle_free(gate_from_id)
+
+        assert times
 
         # Flattened indexing (flattened loop over times and samples)
         flattened_indexer = FlattenedIndexer(len(times), sample_size)
@@ -323,33 +329,42 @@ class FaultTree:
 
     def compile_cut_set_tables(self) -> dict[str, Table]:
         return {
-            gate.id_: gate.compile_cut_set_table(self.events, self.times, self.sample_size, self.computational_cache)
+            gate_id: gate.compile_cut_set_table(self.events, self.times, self.sample_size, self.computational_cache)
             for gate in self.gates
+            if (
+                gate_id := assert_not_none(gate.id_),
+            )
         }
 
     def compile_importance_tables(self) -> dict[str, Table]:
         return {
-            gate.id_: gate.compile_importance_table(self.events, self.times, self.sample_size, self.computational_cache)
+            gate_id: gate.compile_importance_table(self.events, self.times, self.sample_size, self.computational_cache)
             for gate in self.gates
+            if (
+                gate_id := assert_not_none(gate.id_),
+            )
         }
 
     def compile_figures(self) -> dict[float, dict[str, Figure]]:
         return {
             time: {
-                gate.id_: Figure(time_index, gate, fault_tree=self)
+                gate_id: Figure(time_index, gate, fault_tree=self)
                 for gate in self.gates
                 if gate.is_top_gate or gate.is_paged
+                if (
+                    gate_id := assert_not_none(gate.id_),
+                )
             }
             for time_index, time in enumerate(self.times)
         }
 
     @staticmethod
-    def validate_times(times: list[float], times_raw: list[str], times_line_number: int,
+    def validate_times(times: Optional[list[float]], times_raw: list[str], times_line_number: int,
                        unset_property_line_number: int):
-        if times is None:
+        if not times:
             raise UnsetPropertyException(
                 unset_property_line_number,
-                'mandatory property `time` has not been set for fault tree (use `nan` for arbitrary time)',
+                'mandatory property `times` has not been set for fault tree (use `nan` for arbitrary time)',
             )
 
         for time, time_raw in zip(times, times_raw):
@@ -454,12 +469,12 @@ class FaultTree:
             gate.flattened_indexer = flattened_indexer
 
     @staticmethod
-    def determine_actual_model_types(events: list['Event'], model_from_id: dict[str, 'Model']):
+    def determine_actual_model_types(events: list['Event'], model_from_id: dict[Optional[str], 'Model']):
         for event in events:
             event.determine_actual_model_type(model_from_id)
 
     @staticmethod
-    def generate_parameter_samples(events: list['Event'], model_from_id: dict[str, 'Model'],
+    def generate_parameter_samples(events: list['Event'], model_from_id: dict[Optional[str], 'Model'],
                                    seed: str, flattened_size: int):
         random.seed(seed, version=2)
 
@@ -549,15 +564,17 @@ class Model:
     is_used: Optional[bool]
 
     def __init__(self, id_: str, properties: dict[str, Any]):
-        label: str = properties.get('label')
-        comment: str = properties.get('comment')
-        model_type: ModelType = properties.get('model_type')
-        unset_property_line_number: int = properties.get('unset_property_line_number')
+        label = cast(str, properties.get('label'))
+        comment = cast(str, properties.get('comment'))
+        model_type = cast(Optional[ModelType], properties.get('model_type'))
+        unset_property_line_number = cast(int, properties.get('unset_property_line_number'))
 
         model_dict = Model.extract_model_dict(properties)
         model_keys = list(model_dict)
 
         Model.validate_model_type_set(id_, model_type, unset_property_line_number)
+        assert model_type is not None
+
         Model.validate_model_key_combo(id_, model_type, model_keys, unset_property_line_number)
 
         # Direct fields (from parameters or properties)
@@ -584,7 +601,7 @@ class Model:
         }
 
     @staticmethod
-    def validate_model_type_set(id_: str, model_type: ModelType, unset_property_line_number: int):
+    def validate_model_type_set(id_: str, model_type: Optional[ModelType], unset_property_line_number: int):
         if model_type is None:
             raise UnsetPropertyException(
                 unset_property_line_number,
@@ -700,6 +717,8 @@ class Object:
 
     @memoise('computed_rates')
     def compute_rates(self) -> list[float]:
+        assert self.computed_probabilities is not None
+        assert self.computed_intensities is not None
         return [
             robust_divide(omega, 1 - q)
             for q, omega in zip(self.computed_probabilities, self.computed_intensities)
@@ -707,6 +726,8 @@ class Object:
 
     @memoise('computed_expected_probabilities')
     def compute_expected_probabilities(self) -> list[float]:
+        assert self.computed_probabilities is not None
+        assert self.flattened_indexer is not None
         return [
             statistics.mean(self.computed_probabilities[self.flattened_indexer.get_slice(time_index)])
             for time_index in range(self.flattened_indexer.time_count)
@@ -714,6 +735,8 @@ class Object:
 
     @memoise('computed_expected_intensities')
     def compute_expected_intensities(self) -> list[float]:
+        assert self.computed_intensities is not None
+        assert self.flattened_indexer is not None
         return [
             statistics.mean(self.computed_intensities[self.flattened_indexer.get_slice(time_index)])
             for time_index in range(self.flattened_indexer.time_count)
@@ -721,20 +744,28 @@ class Object:
 
     @memoise('computed_expected_rates')
     def compute_expected_rates(self) -> list[float]:
+        assert self.computed_rates is not None
+        assert self.flattened_indexer is not None
         return [
             statistics.mean(self.computed_rates[self.flattened_indexer.get_slice(time_index)])
             for time_index in range(self.flattened_indexer.time_count)
         ]
 
     def get_computed_probability(self, time_index: int, sample_index: int) -> float:
+        assert self.flattened_indexer is not None
+        assert self.computed_probabilities is not None
         flattened_index = self.flattened_indexer.get_index(time_index, sample_index)
         return self.computed_probabilities[flattened_index]
 
     def get_computed_intensity(self, time_index: int, sample_index: int) -> float:
+        assert self.flattened_indexer is not None
+        assert self.computed_intensities is not None
         flattened_index = self.flattened_indexer.get_index(time_index, sample_index)
         return self.computed_intensities[flattened_index]
 
     def get_computed_rate(self, time_index: int, sample_index: int) -> float:
+        assert self.flattened_indexer is not None
+        assert self.computed_rates is not None
         flattened_index = self.flattened_indexer.get_index(time_index, sample_index)
         return self.computed_rates[flattened_index]
 
@@ -747,11 +778,11 @@ class Event(Object):
     index: int
     label: Optional[str]
     comment: Optional[str]
-    model_id: str
+    model_id: Optional[str]
     model_id_line_number: int
     appearance: EventAppearance
 
-    model_type: ModelType
+    model_type: Optional[ModelType]
     model_dict: dict[str, Distribution]
 
     is_used: Optional[bool]
@@ -760,13 +791,13 @@ class Event(Object):
     parameter_samples: Optional[dict[str, list[float]]]
 
     def __init__(self, id_: str, index: int, properties: dict[str, Any]):
-        label: str = properties.get('label')
-        comment: str = properties.get('comment')
-        model_type: ModelType = properties.get('model_type')
-        model_id: str = properties.get('model_id')
-        model_id_line_number: int = properties.get('model_id_line_number')
-        appearance: EventAppearance = properties.get('appearance', EventAppearance.BASIC)
-        unset_property_line_number: int = properties.get('unset_property_line_number')
+        label = cast(str, properties.get('label'))
+        comment = cast(str, properties.get('comment'))
+        model_type = cast(Optional[ModelType], properties.get('model_type'))
+        model_id = cast(Optional[str], properties.get('model_id'))
+        model_id_line_number = cast(int, properties.get('model_id_line_number'))
+        appearance = cast(EventAppearance, properties.get('appearance', EventAppearance.BASIC))
+        unset_property_line_number = cast(int, properties.get('unset_property_line_number'))
 
         model_dict = Model.extract_model_dict(properties)
         model_keys = list(model_dict)
@@ -810,12 +841,13 @@ class Event(Object):
         )
 
     @memoise('actual_model_type')
-    def determine_actual_model_type(self, model_from_id: dict[str, Model]) -> ModelType:
+    def determine_actual_model_type(self, model_from_id: dict[Optional[str], Model]) -> ModelType:
         model_owner = model_from_id.get(self.model_id, self)
+        assert model_owner.model_type is not None
         return model_owner.model_type
 
     @memoise('parameter_samples')
-    def generate_parameter_samples(self, model_from_id: dict[str, Model],
+    def generate_parameter_samples(self, model_from_id: dict[Optional[str], Model],
                                    flattened_size: int) -> dict[str, list[float]]:
         model_owner = model_from_id.get(self.model_id, self)
         model_dict = model_owner.model_dict
@@ -834,14 +866,16 @@ class Event(Object):
 
     @memoise('computed_probabilities')
     def compute_probabilities(self, times: list[float], sample_size: int) -> list[float]:
+        assert self.parameter_samples is not None
+
         if self.actual_model_type == ModelType.FIXED:
             return self.parameter_samples['probability']
 
         if self.actual_model_type == ModelType.TRUE:
-            return [1 for _ in range(len(times) * sample_size)]
+            return [1. for _ in range(len(times) * sample_size)]
 
         if self.actual_model_type == ModelType.FALSE:
-            return [0 for _ in range(len(times) * sample_size)]
+            return [0. for _ in range(len(times) * sample_size)]
 
         time_values = [t for t in times for _ in range(sample_size)]
 
@@ -865,11 +899,13 @@ class Event(Object):
 
     @memoise('computed_intensities')
     def compute_intensities(self, times: list[float], sample_size: int) -> list[float]:
+        assert self.parameter_samples is not None
+
         if self.actual_model_type == ModelType.FIXED:
             return self.parameter_samples['intensity']
 
         if self.actual_model_type in (ModelType.TRUE, ModelType.FALSE):
-            return [0 for _ in range(len(times) * sample_size)]
+            return [0. for _ in range(len(times) * sample_size)]
 
         time_values = [t for t in times for _ in range(sample_size)]
 
@@ -892,7 +928,8 @@ class Event(Object):
         raise ImplementationError(f'bad actual_model_type {self.actual_model_type}')
 
     @staticmethod
-    def validate_model_xor_type_set(id_: str, model_type: ModelType, model_id: str, unset_property_line_number: int):
+    def validate_model_xor_type_set(id_: str, model_type: Optional[ModelType], model_id: Optional[str],
+                                    unset_property_line_number: int):
         is_model_type_set = model_type is not None
         is_model_set = model_id is not None
 
@@ -909,7 +946,7 @@ class Event(Object):
             )
 
     @staticmethod
-    def validate_model_key_combo(id_: str, model_type: ModelType, model_keys: list[str],
+    def validate_model_key_combo(id_: str, model_type: Optional[ModelType], model_keys: list[str],
                                  unset_property_line_number: int):
         if model_type is None:
             if model_keys:
@@ -960,17 +997,20 @@ class Gate(Object):
     is_top_gate: Optional[bool]
 
     def __init__(self, id_: str, properties: dict[str, Any]):
-        label: str = properties.get('label')
-        is_paged: bool = properties.get('is_paged', False)
-        type_: GateType = properties.get('type')
-        vote_threshold: int = properties.get('vote_threshold')
-        input_ids: list[str] = properties.get('input_ids')
-        input_ids_line_number: int = properties.get('input_ids_line_number')
-        comment: str = properties.get('comment')
-        unset_property_line_number: int = properties.get('unset_property_line_number')
+        label = cast(str, properties.get('label'))
+        is_paged = cast(bool, properties.get('is_paged', False))
+        type_ = cast(Optional[GateType], properties.get('type'))
+        vote_threshold = cast(int, properties.get('vote_threshold'))
+        input_ids = cast(Optional[list[str]], properties.get('input_ids'))
+        input_ids_line_number = cast(int, properties.get('input_ids_line_number'))
+        comment = cast(str, properties.get('comment'))
+        unset_property_line_number = cast(int, properties.get('unset_property_line_number'))
 
         Gate.validate_type_set(id_, type_, unset_property_line_number)
         Gate.validate_input_ids_set(id_, input_ids, unset_property_line_number)
+
+        assert type_ is not None
+        assert input_ids is not None
 
         # Direct fields (from parameters or properties)
         self.id_ = None  # placeholder assigned here for __dict__ order; to be reassigned by super()
@@ -1018,12 +1058,15 @@ class Gate(Object):
             return Expression.disjunction(*input_expressions)
 
         if self.type_ == GateType.VOTE:
+            assert self.vote_threshold is not None
             return Expression.vote(*input_expressions, threshold=self.vote_threshold)
 
         raise ImplementationError(f'bad gate type `{self.type_}`')
 
     @memoise('computed_probabilities')
     def compute_probabilities(self, computational_cache: ComputationalCache) -> list[float]:
+        assert self.computed_expression is not None
+        assert self.flattened_indexer is not None
         return [
             computational_cache.expression_probability(self.computed_expression, flattened_index)
             for flattened_index in range(self.flattened_indexer.flattened_size)
@@ -1031,13 +1074,15 @@ class Gate(Object):
 
     @memoise('computed_intensities')
     def compute_intensities(self, computational_cache: ComputationalCache) -> list[float]:
+        assert self.computed_expression is not None
+        assert self.flattened_indexer is not None
         return [
             computational_cache.expression_intensity(self.computed_expression, flattened_index)
             for flattened_index in range(self.flattened_indexer.flattened_size)
         ]
 
     def get_partials_from_event_index(self) -> dict[int, dict[bool, Expression]]:
-        expression = self.computed_expression
+        assert (expression := self.computed_expression) is not None
 
         implicated_event_indices = set(
             index
@@ -1066,6 +1111,9 @@ class Gate(Object):
             'intensity_importance',
         ]
 
+        assert self.computed_expression is not None
+        assert self.flattened_indexer is not None
+
         terms = self.computed_expression.terms
         flattened_index = self.flattened_indexer.get_index
         q = computational_cache.term_probability
@@ -1074,7 +1122,7 @@ class Gate(Object):
 
         data = [
             [
-                format_cut_set(tuple(events[index].id_ for index in term.event_indices())),
+                format_cut_set(tuple(assert_not_none(events[index].id_) for index in term.event_indices())),
                 term.order(),
                 time, sample_index,
                 q_term := q(term, i),
@@ -1106,8 +1154,10 @@ class Gate(Object):
             'risk_reduction_worth',
         ]
 
+        assert self.flattened_indexer is not None
+        assert (gate_expression := self.computed_expression) is not None
+
         partial_from_boolean_from_event_index = self.get_partials_from_event_index()
-        gate_expression = self.computed_expression
         flattened_index = self.flattened_indexer.get_index
         q = computational_cache.expression_probability
 
@@ -1142,7 +1192,7 @@ class Gate(Object):
         return Table(headings, data)
 
     @staticmethod
-    def validate_type_set(id_: str, type_: GateType, unset_property_line_number: int):
+    def validate_type_set(id_: str, type_: Optional[GateType], unset_property_line_number: int):
         if type_ is None:
             raise UnsetPropertyException(
                 unset_property_line_number,
@@ -1150,7 +1200,7 @@ class Gate(Object):
             )
 
     @staticmethod
-    def validate_input_ids_set(id_: str, input_ids: list[str], unset_property_line_number: int):
+    def validate_input_ids_set(id_: str, input_ids: Optional[list[str]], unset_property_line_number: int):
         if input_ids is None:
             raise UnsetPropertyException(
                 unset_property_line_number,

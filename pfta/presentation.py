@@ -14,7 +14,7 @@ import os
 import string
 from typing import TYPE_CHECKING, Any, Optional
 
-from pfta.common import natural_repr, format_quantity
+from pfta.common import natural_repr, format_quantity, assert_not_none
 from pfta.graphics import (
     EVENT_BOUNDING_WIDTH, EVENT_BOUNDING_HEIGHT,
     Graphic, TimeHeaderGraphic, LabelConnectorGraphic, InputConnectorsGraphic,
@@ -97,7 +97,7 @@ class Figure:
     Class representing a figure (a page of a fault tree).
     """
     id_: str
-    label: str
+    label: Optional[str]
     top_node: 'Node'
     graphics: list[Graphic]
 
@@ -106,6 +106,7 @@ class Figure:
         gate_from_id = {gate.id_: gate for gate in fault_tree.gates}
 
         # Recursive instantiation
+        assert gate.id_ is not None
         top_node = Node(gate.id_, time_index, fault_tree, event_from_id, gate_from_id, parent_node=None)
 
         # Recursive sizing and positioning
@@ -114,6 +115,8 @@ class Figure:
         top_node.determine_position_recursive()
 
         # Graphics assembly
+        assert top_node.bounding_width is not None
+        assert top_node.reachable_nodes is not None
         time_header_graphic = TimeHeaderGraphic(time_index, fault_tree, top_node.bounding_width)
         node_graphics = [
             graphic for node in top_node.reachable_nodes
@@ -121,6 +124,7 @@ class Figure:
         ]
 
         # Finalisation
+        assert top_node.source_object.id_ is not None
         self.id_ = top_node.source_object.id_
         self.label = top_node.source_object.label
         self.top_node = top_node
@@ -136,6 +140,9 @@ class Figure:
         bounding_width = self.top_node.bounding_width
         bounding_height = self.top_node.bounding_height
         graphics = self.graphics
+
+        assert bounding_width is not None
+        assert bounding_height is not None
 
         return figure_svg_content(bounding_width, bounding_height, graphics)
 
@@ -154,7 +161,7 @@ class Node:
     fault_tree: 'FaultTree'
     source_object: 'Object'
     input_nodes: list['Node']
-    parent_node: 'Node'
+    parent_node: Optional['Node']
 
     reachable_nodes: Optional[list['Node']]
     bounding_width: Optional[int]
@@ -163,7 +170,8 @@ class Node:
     y: Optional[int]
 
     def __init__(self, id_: str, time_index: int, fault_tree: 'FaultTree',
-                 event_from_id: dict[str, 'Event'], gate_from_id: dict[str, 'Gate'], parent_node: Optional['Node']):
+                 event_from_id: dict[Optional[str], 'Event'], gate_from_id: dict[Optional[str], 'Gate'],
+                 parent_node: Optional['Node']):
         if id_ in event_from_id:
             source_object = event_from_id[id_]
             input_nodes = []
@@ -215,7 +223,7 @@ class Node:
                 for reachable in input_node.determine_reachables_recursive()
             ],
         ]
-
+        assert self.reachable_nodes is not None
         return self.reachable_nodes
 
     def determine_size_recursive(self) -> tuple[int, int]:
@@ -226,12 +234,16 @@ class Node:
             self.bounding_width = EVENT_BOUNDING_WIDTH
             self.bounding_height = EVENT_BOUNDING_HEIGHT
         else:
+            input_widths: tuple[int, ...]
+            input_heights: tuple[int, ...]
             input_node_sizes = [node.determine_size_recursive() for node in self.input_nodes]
             input_widths, input_heights = zip(*input_node_sizes)
 
             self.bounding_width = sum(input_widths)
             self.bounding_height = EVENT_BOUNDING_HEIGHT + max(input_heights)
 
+        assert self.bounding_width is not None
+        assert self.bounding_height is not None
         return self.bounding_width, self.bounding_height
 
     def determine_position_recursive(self):
@@ -239,6 +251,7 @@ class Node:
         Determine node position recursively (propagated top-down).
         """
         parent_node = self.parent_node
+        assert self.bounding_width is not None
 
         if parent_node is None:
             self.x = self.bounding_width // 2
@@ -247,7 +260,11 @@ class Node:
             parent_inputs = parent_node.input_nodes
             input_index = parent_inputs.index(self)
             siblings_before = parent_inputs[0:input_index]
-            width_before = sum(node.bounding_width for node in siblings_before)
+            width_before = sum(assert_not_none(node.bounding_width) for node in siblings_before)
+
+            assert parent_node.x is not None
+            assert parent_node.y is not None
+            assert parent_node.bounding_width is not None
 
             self.x = parent_node.x - parent_node.bounding_width // 2 + width_before + self.bounding_width // 2
             self.y = parent_node.y + EVENT_BOUNDING_HEIGHT
@@ -288,6 +305,7 @@ class Index:
         objects_from_figure = collections.defaultdict(set)
 
         for figure in figures:
+            assert figure.top_node.reachable_nodes is not None
             for node in figure.top_node.reachable_nodes:
                 figures_from_object[node.source_object].add(figure)
                 objects_from_figure[figure].add(node.source_object)
@@ -342,6 +360,7 @@ class Index:
 
     @staticmethod
     def object_content(source_object: 'Object') -> str:
+        assert source_object.id_ is not None
         return f'<code>{escape_xml(source_object.id_)}</code>'
 
     @staticmethod
@@ -349,12 +368,12 @@ class Index:
         return f'<code>{type(source_object).__name__}</code>'
 
     @staticmethod
-    def label_content(label: str) -> str:
+    def label_content(label: Optional[str]) -> str:
         return escape_xml(label) if label else ''
 
     @staticmethod
     def figure_content(figure: Figure, times: list[float]) -> str:
-        figure_id = figure.top_node.source_object.id_
+        assert (figure_id := figure.top_node.source_object.id_) is not None
         links_content = ', '.join(
             f'<a href="{escape_xml(str(time))}/{escape_xml(figure_id)}.svg"><code>{escape_xml(str(time))}</code></a>'
             for time in times

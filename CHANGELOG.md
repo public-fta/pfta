@@ -3,7 +3,9 @@
 
 ## [Unreleased]
 
+- Fixed missing guard against empty `times` (specified as a lone comma)
 - Fixed typo in comment for `gcd(AB, B, BCD, BD)` test
+- Fixed typing issues (mostly with assertions)
 
 
 ## [v0.4.0] Importance etc. (2025-05-20)

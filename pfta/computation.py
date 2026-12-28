@@ -13,7 +13,7 @@ import math
 from typing import TYPE_CHECKING, Collection, DefaultDict, Iterable, Optional
 
 from pfta.boolean import Term, Expression
-from pfta.common import natural_repr
+from pfta.common import assert_not_none, natural_repr
 from pfta.utilities import robust_divide, descending_product, descending_sum, concrete_combinations
 
 if TYPE_CHECKING:
@@ -34,12 +34,20 @@ class ComputationalCache:
 
     def __init__(self, events: list['Event'], truncation_tolerance: float, truncation_order: Optional[int]):
         q_from_index_from_encoding = {
-            event.computed_expression.sole_term_encoding(): dict(enumerate(event.computed_probabilities))
+            computed_expression.sole_term_encoding(): dict(enumerate(computed_probabilities))
             for event in events
+            if (
+                computed_expression := assert_not_none(event.computed_expression),
+                computed_probabilities := assert_not_none(event.computed_probabilities),
+            )
         }
         omega_from_index_from_encoding = {
-            event.computed_expression.sole_term_encoding(): dict(enumerate(event.computed_intensities))
+            computed_expression.sole_term_encoding(): dict(enumerate(computed_intensities))
             for event in events
+            if (
+                computed_expression := assert_not_none(event.computed_expression),
+                computed_intensities := assert_not_none(event.computed_intensities),
+            )
         }
 
         self._q_from_index_from_encoding = collections.defaultdict(dict, q_from_index_from_encoding)

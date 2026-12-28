@@ -13,6 +13,11 @@ from typing import Optional, Union, Sequence, TypeVar
 T = TypeVar('T')
 
 
+def assert_not_none(value: Optional[T]) -> T:
+    assert value is not None
+    return value
+
+
 def none_aware_dict_eq(self: T, other: T) -> bool:
     if other is None:
         return False

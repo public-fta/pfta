@@ -85,7 +85,8 @@ def main():
         '',
     ])
 
-    examples_directory = os.path.dirname(os.path.abspath(inspect.getsourcefile(lambda: 0)))
+    assert (source_file_name := inspect.getsourcefile(lambda: 0)) is not None
+    examples_directory = os.path.dirname(os.path.abspath(source_file_name))
     with open(f'{examples_directory}/staircase.txt', 'w', encoding='utf-8') as file:
         file.write(fault_tree_text)
 
