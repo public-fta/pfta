@@ -128,12 +128,19 @@ VALID_MODEL_KEYS = tuple({
 })
 MODEL_TYPE_EXPLAINER = f'Recognised model types are {natural_join_backticks(VALID_MODEL_TYPES)}'
 
+SAMPLING_TYPE_FROM_STRING = {
+    'Shared': SamplingType.SHARED,
+    'Independent': SamplingType.INDEPENDENT,
+}
+VALID_SAMPLING_TYPES = tuple(SAMPLING_TYPE_FROM_STRING.keys())
+SAMPLING_TYPE_EXPLAINER = f'Recognised sampling types are {natural_join_backticks(VALID_SAMPLING_TYPES)}.'
+
 VALID_KEYS_FROM_CLASS = {
     'FaultTree': (
         'times', 'time_unit', 'seed', 'sample_size', 'computational_order', 'computational_tolerance',
         'significant_figures', 'scientific_exponent',
     ),
-    'Model': ('label', 'comment', 'model_type', *VALID_MODEL_KEYS),
+    'Model': ('label', 'comment', 'model_type', *VALID_MODEL_KEYS, 'sampling_type'),
     'Event': ('label', 'comment', 'model_type', *VALID_MODEL_KEYS, 'model', 'appearance'),
     'Gate': ('label', 'comment', 'is_paged', 'type', 'inputs'),
 }

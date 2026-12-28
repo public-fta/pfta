@@ -9,6 +9,7 @@ Model: CENTURY
 - model_type: Fixed
 - probability: loguniform(lower=0.01, upper=1)
 - intensity: 0
+- sampling_type: Independent
 
 
 Event: A
