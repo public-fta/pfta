@@ -641,7 +641,8 @@ class Model:
             raise InvalidModelKeyComboException(unset_property_line_number, message, explainer)
 
     @staticmethod
-    def generate_parameter_samples(model_dict: dict[str, Distribution], flattened_size: int) -> dict[str, list[float]]:
+    def generate_parameter_samples_fresh(model_dict: dict[str, Distribution],
+                                         flattened_size: int) -> dict[str, list[float]]:
         samples_from_parameter = {}
 
         for parameter, distribution in model_dict.items():
@@ -860,7 +861,7 @@ class Event(Object):
         model_owner = model_from_id.get(self.model_id, self)
         model_dict = model_owner.model_dict
 
-        return Model.generate_parameter_samples(model_dict, flattened_size)
+        return Model.generate_parameter_samples_fresh(model_dict, flattened_size)
 
     @memoise('computed_expression')
     def compute_expression(self) -> Expression:

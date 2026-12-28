@@ -294,21 +294,21 @@ class TestCore(unittest.TestCase):
         # Overflow when sampling a distribution
         self.assertRaises(
             DistributionSamplingError,
-            Model.generate_parameter_samples,
+            Model.generate_parameter_samples_fresh,
             {'failure_rate': LogNormalDistribution(mu=1, sigma=1e6, line_number=6)}, 100,
         )
 
         # Invalid probability
         self.assertRaises(
             InvalidProbabilityValueException,
-            Model.generate_parameter_samples,
+            Model.generate_parameter_samples_fresh,
             {'probability': UniformDistribution(lower=3, upper=4, line_number=6)}, 100,
         )
 
         # Negative failure rate
         self.assertRaises(
             NegativeValueException,
-            Model.generate_parameter_samples,
+            Model.generate_parameter_samples_fresh,
             {'failure_rate': UniformDistribution(lower=-4, upper=-3, line_number=6)}, 100,
         )
 
