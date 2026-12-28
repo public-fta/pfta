@@ -327,20 +327,20 @@ class FaultTree:
 
     def compile_cut_set_tables(self) -> dict[str, Table]:
         return {
-            gate.id_: gate.compile_cut_set_table(self.events, self.times, self.sample_size, self.computational_cache)
+            cast(str, gate.id_): gate.compile_cut_set_table(self.events, self.times, self.sample_size, self.computational_cache)
             for gate in self.gates
         }
 
     def compile_importance_tables(self) -> dict[str, Table]:
         return {
-            gate.id_: gate.compile_importance_table(self.events, self.times, self.sample_size, self.computational_cache)
+            cast(str, gate.id_): gate.compile_importance_table(self.events, self.times, self.sample_size, self.computational_cache)
             for gate in self.gates
         }
 
     def compile_figures(self) -> dict[float, dict[str, Figure]]:
         return {
             time: {
-                gate.id_: Figure(time_index, gate, fault_tree=self)
+                cast(str, gate.id_): Figure(time_index, gate, fault_tree=self)
                 for gate in self.gates
                 if gate.is_top_gate or gate.is_paged
             }
