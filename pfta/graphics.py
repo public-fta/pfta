@@ -3,7 +3,7 @@
 
 Graphical classes representing SVG content.
 
-**Copyright 2025 Conway.**
+**Copyright 2025--2026 Conway.**
 Licensed under the GNU General Public License v3.0 (GPL-3.0-only).
 This is free software with NO WARRANTY etc. etc., see LICENSE.
 """
