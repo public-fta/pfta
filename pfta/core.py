@@ -988,14 +988,14 @@ class Gate(Object):
     is_top_gate: Optional[bool]
 
     def __init__(self, id_: str, properties: dict[str, Any]):
-        label: str = properties.get('label')
-        is_paged: bool = properties.get('is_paged', False)
-        type_: GateType = properties.get('type')
-        vote_threshold: int = properties.get('vote_threshold')
-        input_ids: list[str] = properties.get('input_ids')
-        input_ids_line_number: int = properties.get('input_ids_line_number')
-        comment: str = properties.get('comment')
-        unset_property_line_number: int = properties.get('unset_property_line_number')
+        label = cast(str, properties.get('label'))
+        is_paged = cast(bool, properties.get('is_paged', False))
+        type_ = cast(GateType, properties.get('type'))
+        vote_threshold = cast(int, properties.get('vote_threshold'))
+        input_ids = cast(list[str], properties.get('input_ids'))
+        input_ids_line_number = cast(int, properties.get('input_ids_line_number'))
+        comment = cast(str, properties.get('comment'))
+        unset_property_line_number = cast(int, properties.get('unset_property_line_number'))
 
         Gate.validate_type_set(id_, type_, unset_property_line_number)
         Gate.validate_input_ids_set(id_, input_ids, unset_property_line_number)
