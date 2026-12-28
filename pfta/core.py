@@ -600,6 +600,16 @@ class Model:
     def __repr__(self):
         return natural_repr(self, omitted_attributes=('label', 'comment'))
 
+    @memoise('shared_samples_from_parameter')
+    def generate_parameter_samples_memoised(self, flattened_size: int) -> dict[str, list[float]]:
+        return Model.generate_parameter_samples_fresh(self.model_dict, flattened_size)
+
+    def generate_parameter_samples(self, flattened_size: int) -> dict[str, list[float]]:
+        if self.sampling_type == SamplingType.SHARED:
+            return self.generate_parameter_samples_memoised(flattened_size)
+
+        return Model.generate_parameter_samples_fresh(self.model_dict, flattened_size)
+
     @staticmethod
     def extract_model_dict(properties: dict[str, Any]) -> dict[str, Distribution]:
         return {
@@ -858,10 +868,13 @@ class Event(Object):
     @memoise('parameter_samples')
     def generate_parameter_samples(self, model_from_id: dict[Optional[str], Model],
                                    flattened_size: int) -> dict[str, list[float]]:
-        model_owner = model_from_id.get(self.model_id, self)
-        model_dict = model_owner.model_dict
+        try:
+            model = model_from_id[self.model_id]
+        except KeyError:
+            assert self.model_id is None
+            return Model.generate_parameter_samples_fresh(self.model_dict, flattened_size)  # sampling cannot be Shared
 
-        return Model.generate_parameter_samples_fresh(model_dict, flattened_size)
+        return model.generate_parameter_samples(flattened_size)  # sampling may be Shared or Independent
 
     @memoise('computed_expression')
     def compute_expression(self) -> Expression:
