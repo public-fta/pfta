@@ -11,7 +11,7 @@ This is free software with NO WARRANTY etc. etc., see LICENSE.
 import random
 import statistics
 import traceback
-from typing import Any, Optional
+from typing import Any, Optional, Callable
 
 from pfta.boolean import Term, Expression
 from pfta.common import natural_repr, format_cut_set, natural_join_backticks
@@ -34,7 +34,7 @@ def memoise(attribute_name: str):
     """
     Custom decorator `@memoise` for caching the result of a function into a given attribute (initially None).
     """
-    def decorator(function: callable):
+    def decorator(function: Callable):
         def wrapper(self, *args, **kwargs):
             if getattr(self, attribute_name) is None:
                 setattr(self, attribute_name, function(self, *args, **kwargs))
