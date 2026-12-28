@@ -990,15 +990,18 @@ class Gate(Object):
     def __init__(self, id_: str, properties: dict[str, Any]):
         label = cast(str, properties.get('label'))
         is_paged = cast(bool, properties.get('is_paged', False))
-        type_ = cast(GateType, properties.get('type'))
+        type_ = cast(Optional[GateType], properties.get('type'))
         vote_threshold = cast(int, properties.get('vote_threshold'))
-        input_ids = cast(list[str], properties.get('input_ids'))
+        input_ids = cast(Optional[list[str]], properties.get('input_ids'))
         input_ids_line_number = cast(int, properties.get('input_ids_line_number'))
         comment = cast(str, properties.get('comment'))
         unset_property_line_number = cast(int, properties.get('unset_property_line_number'))
 
         Gate.validate_type_set(id_, type_, unset_property_line_number)
         Gate.validate_input_ids_set(id_, input_ids, unset_property_line_number)
+
+        assert type_ is not None
+        assert input_ids is not None
 
         # Direct fields (from parameters or properties)
         self.id_ = None  # placeholder assigned here for __dict__ order; to be reassigned by super()
@@ -1180,7 +1183,7 @@ class Gate(Object):
         return Table(headings, data)
 
     @staticmethod
-    def validate_type_set(id_: str, type_: GateType, unset_property_line_number: int):
+    def validate_type_set(id_: str, type_: Optional[GateType], unset_property_line_number: int):
         if type_ is None:
             raise UnsetPropertyException(
                 unset_property_line_number,
@@ -1188,7 +1191,7 @@ class Gate(Object):
             )
 
     @staticmethod
-    def validate_input_ids_set(id_: str, input_ids: list[str], unset_property_line_number: int):
+    def validate_input_ids_set(id_: str, input_ids: Optional[list[str]], unset_property_line_number: int):
         if input_ids is None:
             raise UnsetPropertyException(
                 unset_property_line_number,
