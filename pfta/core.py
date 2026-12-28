@@ -784,8 +784,8 @@ class Event(Object):
     def __init__(self, id_: str, index: int, properties: dict[str, Any]):
         label = cast(str, properties.get('label'))
         comment = cast(str, properties.get('comment'))
-        model_type = cast(ModelType, properties.get('model_type'))
-        model_id = cast(str, properties.get('model_id'))
+        model_type = cast(Optional[ModelType], properties.get('model_type'))
+        model_id = cast(Optional[str], properties.get('model_id'))
         model_id_line_number = cast(int, properties.get('model_id_line_number'))
         appearance = cast(EventAppearance, properties.get('appearance', EventAppearance.BASIC))
         unset_property_line_number = cast(int, properties.get('unset_property_line_number'))
@@ -914,7 +914,8 @@ class Event(Object):
         raise ImplementationError(f'bad actual_model_type {self.actual_model_type}')
 
     @staticmethod
-    def validate_model_xor_type_set(id_: str, model_type: ModelType, model_id: str, unset_property_line_number: int):
+    def validate_model_xor_type_set(id_: str, model_type: Optional[ModelType], model_id: Optional[str],
+                                    unset_property_line_number: int):
         is_model_type_set = model_type is not None
         is_model_set = model_id is not None
 
@@ -931,7 +932,7 @@ class Event(Object):
             )
 
     @staticmethod
-    def validate_model_key_combo(id_: str, model_type: ModelType, model_keys: list[str],
+    def validate_model_key_combo(id_: str, model_type: Optional[ModelType], model_keys: list[str],
                                  unset_property_line_number: int):
         if model_type is None:
             if model_keys:
