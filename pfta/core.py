@@ -555,10 +555,10 @@ class Model:
     is_used: Optional[bool]
 
     def __init__(self, id_: str, properties: dict[str, Any]):
-        label: str = properties.get('label')
-        comment: str = properties.get('comment')
-        model_type: ModelType = properties.get('model_type')
-        unset_property_line_number: int = properties.get('unset_property_line_number')
+        label = cast(str, properties.get('label'))
+        comment = cast(str, properties.get('comment'))
+        model_type = cast(ModelType, properties.get('model_type'))
+        unset_property_line_number = cast(int, properties.get('unset_property_line_number'))
 
         model_dict = Model.extract_model_dict(properties)
         model_keys = list(model_dict)
