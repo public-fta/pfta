@@ -891,7 +891,7 @@ class Event(Object):
             return self.parameter_samples['intensity']
 
         if self.actual_model_type in (ModelType.TRUE, ModelType.FALSE):
-            return [0 for _ in range(len(times) * sample_size)]
+            return [0. for _ in range(len(times) * sample_size)]
 
         time_values = [t for t in times for _ in range(sample_size)]
 
