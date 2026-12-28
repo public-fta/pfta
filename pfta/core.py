@@ -14,7 +14,7 @@ import traceback
 from typing import Any, Optional, Callable, cast
 
 from pfta.boolean import Term, Expression
-from pfta.common import natural_repr, format_cut_set, natural_join_backticks
+from pfta.common import assert_not_none, natural_repr, format_cut_set, natural_join_backticks
 from pfta.computation import (
     ComputationalCache,
     constant_rate_model_probability, constant_rate_model_intensity,
@@ -329,22 +329,31 @@ class FaultTree:
 
     def compile_cut_set_tables(self) -> dict[str, Table]:
         return {
-            cast(str, gate.id_): gate.compile_cut_set_table(self.events, self.times, self.sample_size, self.computational_cache)
+            gate_id: gate.compile_cut_set_table(self.events, self.times, self.sample_size, self.computational_cache)
             for gate in self.gates
+            if (
+                gate_id := assert_not_none(gate.id_),
+            )
         }
 
     def compile_importance_tables(self) -> dict[str, Table]:
         return {
-            cast(str, gate.id_): gate.compile_importance_table(self.events, self.times, self.sample_size, self.computational_cache)
+            gate_id: gate.compile_importance_table(self.events, self.times, self.sample_size, self.computational_cache)
             for gate in self.gates
+            if (
+                gate_id := assert_not_none(gate.id_),
+            )
         }
 
     def compile_figures(self) -> dict[float, dict[str, Figure]]:
         return {
             time: {
-                cast(str, gate.id_): Figure(time_index, gate, fault_tree=self)
+                gate_id: Figure(time_index, gate, fault_tree=self)
                 for gate in self.gates
                 if gate.is_top_gate or gate.is_paged
+                if (
+                    gate_id := assert_not_none(gate.id_),
+                )
             }
             for time_index, time in enumerate(self.times)
         }
@@ -1113,7 +1122,7 @@ class Gate(Object):
 
         data = [
             [
-                format_cut_set(tuple(cast(str, events[index].id_) for index in term.event_indices())),
+                format_cut_set(tuple(assert_not_none(events[index].id_) for index in term.event_indices())),
                 term.order(),
                 time, sample_index,
                 q_term := q(term, i),
