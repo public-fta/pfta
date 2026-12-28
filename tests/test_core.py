@@ -256,6 +256,47 @@ class TestCore(unittest.TestCase):
             '''),
         )
 
+    def test_fault_tree_model_sampling_shared(self):
+        fault_tree = FaultTree(textwrap.dedent('''
+            - times: 1
+            - sample_size: 10
+            - seed: apple
+
+            Model: MODEL
+            - model_type: Fixed
+            - probability: uniform(lower=0, upper=1)
+            - intensity: 0
+
+            Event: A
+            - model: MODEL
+
+            Event: B
+            - model: MODEL
+        '''))
+        event_a, event_b = fault_tree.events
+        self.assertEqual(event_a.computed_probabilities, event_b.computed_probabilities)
+
+    def test_fault_tree_model_sampling_independent(self):
+        fault_tree = FaultTree(textwrap.dedent('''
+            - times: 1
+            - sample_size: 10
+            - seed: apple
+
+            Model: MODEL
+            - model_type: Fixed
+            - probability: uniform(lower=0, upper=1)
+            - intensity: 0
+            - sampling_type: Independent
+
+            Event: A
+            - model: MODEL
+
+            Event: B
+            - model: MODEL
+        '''))
+        event_a, event_b = fault_tree.events
+        self.assertNotEqual(event_a.computed_probabilities, event_b.computed_probabilities)
+
     def test_model(self):
         # Unset model type
         self.assertRaises(
