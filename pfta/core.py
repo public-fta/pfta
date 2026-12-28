@@ -565,6 +565,7 @@ class Model:
     model_type: ModelType
     model_dict: dict[str, Distribution]
     sampling_type: SamplingType
+    shared_samples_from_parameter: Optional[dict[str, list[float]]]
     is_used: Optional[bool]
 
     def __init__(self, id_: str, properties: dict[str, Any]):
@@ -593,6 +594,7 @@ class Model:
         self.model_dict = model_dict
 
         # Fields to be set by fault tree
+        self.shared_samples_from_parameter = None
         self.is_used = None
 
     def __repr__(self):
