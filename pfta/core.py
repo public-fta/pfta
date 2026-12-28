@@ -19,7 +19,10 @@ from pfta.computation import (
     ComputationalCache,
     constant_rate_model_probability, constant_rate_model_intensity,
 )
-from pfta.constants import EventAppearance, GateType, ModelType, VALID_KEY_COMBOS_FROM_MODEL_TYPE, VALID_MODEL_KEYS
+from pfta.constants import (
+    EventAppearance, GateType, ModelType, SamplingType,
+    VALID_KEY_COMBOS_FROM_MODEL_TYPE, VALID_MODEL_KEYS,
+)
 from pfta.parsing import (
     parse_lines, parse_paragraphs, parse_assemblies,
     parse_fault_tree_properties, parse_model_properties, parse_event_properties, parse_gate_properties,
@@ -561,12 +564,14 @@ class Model:
     comment: str
     model_type: ModelType
     model_dict: dict[str, Distribution]
+    sampling_type: SamplingType
     is_used: Optional[bool]
 
     def __init__(self, id_: str, properties: dict[str, Any]):
         label = cast(str, properties.get('label'))
         comment = cast(str, properties.get('comment'))
         model_type = cast(Optional[ModelType], properties.get('model_type'))
+        sampling_type = cast(SamplingType, properties.get('sampling_type'))
         unset_property_line_number = cast(int, properties.get('unset_property_line_number'))
 
         model_dict = Model.extract_model_dict(properties)
@@ -581,6 +586,7 @@ class Model:
         self.id_ = id_
         self.label = label
         self.comment = comment
+        self.sampling_type = sampling_type
 
         # Indirect fields
         self.model_type = model_type
