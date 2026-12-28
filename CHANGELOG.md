@@ -7,6 +7,7 @@
 - Fixed XML escape should only permit `&amp;`, `&lt;`, `&gt;`, `&apos;`, `&quot;` as named entities
 - Fixed typo in comment for `gcd(AB, B, BCD, BD)` test
 - Fixed typing issues (mostly with assertions)
+- Bumped GitHub workflow actions versions (including Python to 3.13)
 
 
 ## [v0.4.0] Importance etc. (2025-05-20)
