@@ -140,8 +140,11 @@ class FaultTree:
                 seen_ids.add(id_)
 
             if class_ == 'FaultTree':
+                assert id_ is None
                 fault_tree_properties = parse_fault_tree_properties(parsed_assembly)
                 continue
+
+            assert id_ is not None
 
             if class_ == 'Model':
                 model_properties = parse_model_properties(parsed_assembly)
