@@ -776,13 +776,13 @@ class Event(Object):
     parameter_samples: Optional[dict[str, list[float]]]
 
     def __init__(self, id_: str, index: int, properties: dict[str, Any]):
-        label: str = properties.get('label')
-        comment: str = properties.get('comment')
-        model_type: ModelType = properties.get('model_type')
-        model_id: str = properties.get('model_id')
-        model_id_line_number: int = properties.get('model_id_line_number')
-        appearance: EventAppearance = properties.get('appearance', EventAppearance.BASIC)
-        unset_property_line_number: int = properties.get('unset_property_line_number')
+        label = cast(str, properties.get('label'))
+        comment = cast(str, properties.get('comment'))
+        model_type = cast(ModelType, properties.get('model_type'))
+        model_id = cast(str, properties.get('model_id'))
+        model_id_line_number = cast(int, properties.get('model_id_line_number'))
+        appearance = cast(EventAppearance, properties.get('appearance', EventAppearance.BASIC))
+        unset_property_line_number = cast(int, properties.get('unset_property_line_number'))
 
         model_dict = Model.extract_model_dict(properties)
         model_keys = list(model_dict)
