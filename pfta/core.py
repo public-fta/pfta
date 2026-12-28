@@ -557,13 +557,15 @@ class Model:
     def __init__(self, id_: str, properties: dict[str, Any]):
         label = cast(str, properties.get('label'))
         comment = cast(str, properties.get('comment'))
-        model_type = cast(ModelType, properties.get('model_type'))
+        model_type = cast(Optional[ModelType], properties.get('model_type'))
         unset_property_line_number = cast(int, properties.get('unset_property_line_number'))
 
         model_dict = Model.extract_model_dict(properties)
         model_keys = list(model_dict)
 
         Model.validate_model_type_set(id_, model_type, unset_property_line_number)
+        assert model_type is not None
+
         Model.validate_model_key_combo(id_, model_type, model_keys, unset_property_line_number)
 
         # Direct fields (from parameters or properties)
@@ -590,7 +592,7 @@ class Model:
         }
 
     @staticmethod
-    def validate_model_type_set(id_: str, model_type: ModelType, unset_property_line_number: int):
+    def validate_model_type_set(id_: str, model_type: Optional[ModelType], unset_property_line_number: int):
         if model_type is None:
             raise UnsetPropertyException(
                 unset_property_line_number,
