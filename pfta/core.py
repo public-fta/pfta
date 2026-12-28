@@ -571,7 +571,7 @@ class Model:
         label = cast(str, properties.get('label'))
         comment = cast(str, properties.get('comment'))
         model_type = cast(Optional[ModelType], properties.get('model_type'))
-        sampling_type = cast(SamplingType, properties.get('sampling_type'))
+        sampling_type = cast(SamplingType, properties.get('sampling_type', SamplingType.SHARED))
         unset_property_line_number = cast(int, properties.get('unset_property_line_number'))
 
         model_dict = Model.extract_model_dict(properties)
