@@ -3,8 +3,9 @@
 
 ## [Unreleased]
 
+**NOTE:** v0.4.1 was cancelled because [`actions/download-artifact` documentation is a piece of shit][download-artifact-v5]
 
-## [v0.4.1] Christmas 2026 fixes (2026-12-28)
+~~## [v0.4.1] Christmas 2026 fixes (2026-12-28)~~
 
 - Fixed missing guard against empty `times` (specified as a lone comma)
 - Fixed XML escape should only permit `&amp;`, `&lt;`, `&gt;`, `&apos;`, `&quot;` as named entities
@@ -63,8 +64,7 @@
 - First reasonably working version. Vote gates yet to be implemented.
 
 
-[Unreleased]: https://github.com/public-fta/pfta/compare/v0.4.1...HEAD
-[v0.4.1]: https://github.com/public-fta/pfta/compare/v0.4.0...v0.4.1
+[Unreleased]: https://github.com/public-fta/pfta/compare/v0.4.0...HEAD
 [v0.4.0]: https://github.com/public-fta/pfta/compare/v0.3.2...v0.4.0
 [v0.3.2]: https://github.com/public-fta/pfta/compare/v0.3.1...v0.3.2
 [v0.3.1]: https://github.com/public-fta/pfta/compare/v0.3.0...v0.3.1
@@ -72,4 +72,5 @@
 [v0.2.0]: https://github.com/public-fta/pfta/compare/v0.1.0...v0.2.0
 [v0.1.0]: https://github.com/public-fta/pfta/releases/tag/v0.1.0
 
+[download-artifact-v5]: https://github.com/actions/download-artifact/issues/426
 [python-3.12-other]: https://docs.python.org/3.12/whatsnew/3.12.html#other-language-changes
