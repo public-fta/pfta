@@ -49,6 +49,11 @@ class TestCore(unittest.TestCase):
             FaultTree,
             '- time_unit: h',
         )
+        self.assertRaises(
+            UnsetPropertyException,
+            FaultTree,
+            '- times: ,',
+        )
 
         # Negative time
         try:

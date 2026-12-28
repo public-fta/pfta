@@ -3,6 +3,7 @@
 
 ## [Unreleased]
 
+- Fixed missing guard against empty `times` (specified as a lone comma)
 - Fixed typo in comment for `gcd(AB, B, BCD, BD)` test
 
 

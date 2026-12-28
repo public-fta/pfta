@@ -210,6 +210,8 @@ class FaultTree:
         FaultTree.validate_gate_inputs(event_from_id, gate_from_id)
         FaultTree.validate_cycle_free(gate_from_id)
 
+        assert times
+
         # Flattened indexing (flattened loop over times and samples)
         flattened_indexer = FlattenedIndexer(len(times), sample_size)
         flattened_size = flattened_indexer.flattened_size
@@ -350,10 +352,10 @@ class FaultTree:
     @staticmethod
     def validate_times(times: Optional[list[float]], times_raw: list[str], times_line_number: int,
                        unset_property_line_number: int):
-        if times is None:
+        if not times:
             raise UnsetPropertyException(
                 unset_property_line_number,
-                'mandatory property `time` has not been set for fault tree (use `nan` for arbitrary time)',
+                'mandatory property `times` has not been set for fault tree (use `nan` for arbitrary time)',
             )
 
         for time, time_raw in zip(times, times_raw):
