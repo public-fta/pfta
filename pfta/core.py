@@ -1046,6 +1046,7 @@ class Gate(Object):
             return Expression.disjunction(*input_expressions)
 
         if self.type_ == GateType.VOTE:
+            assert self.vote_threshold is not None
             return Expression.vote(*input_expressions, threshold=self.vote_threshold)
 
         raise ImplementationError(f'bad gate type `{self.type_}`')
