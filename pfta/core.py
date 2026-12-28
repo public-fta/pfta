@@ -135,7 +135,8 @@ class FaultTree:
             id_ = parsed_assembly.id_
 
             if id_ in seen_ids:
-                raise DuplicateIdException(parsed_assembly.object_line.number, f'identifier `{id_}` already used')
+                assert (parsed_line := parsed_assembly.object_line) is not None
+                raise DuplicateIdException(parsed_line.number, f'identifier `{id_}` already used')
             else:
                 seen_ids.add(id_)
 
