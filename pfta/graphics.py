@@ -673,12 +673,12 @@ def escape_xml(text: str) -> str:
                 (?:
                     amp | lt | gt | apos | quot  # named entities in XML
                     | \# [0-9]{1,7}              # up to 7 decimal digits in a code point
-                    | \# x[0-9a-f]{1,6}          # up to 6 hexadecimal digits in a code point
+                    | \# x[0-9a-fA-F]{1,6}       # up to 6 hexadecimal digits in a code point
                 )
                 ;
             )
         ''',
-        flags=re.IGNORECASE | re.VERBOSE,
+        flags=re.VERBOSE,
     )
 
     text = re.sub(ampersand_pattern, '&amp;', text)
