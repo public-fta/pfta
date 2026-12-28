@@ -857,6 +857,8 @@ class Event(Object):
 
     @memoise('computed_probabilities')
     def compute_probabilities(self, times: list[float], sample_size: int) -> list[float]:
+        assert self.parameter_samples is not None
+
         if self.actual_model_type == ModelType.FIXED:
             return self.parameter_samples['probability']
 
@@ -888,6 +890,8 @@ class Event(Object):
 
     @memoise('computed_intensities')
     def compute_intensities(self, times: list[float], sample_size: int) -> list[float]:
+        assert self.parameter_samples is not None
+
         if self.actual_model_type == ModelType.FIXED:
             return self.parameter_samples['intensity']
 
