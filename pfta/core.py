@@ -773,7 +773,7 @@ class Event(Object):
     model_id_line_number: int
     appearance: EventAppearance
 
-    model_type: ModelType
+    model_type: Optional[ModelType]
     model_dict: dict[str, Distribution]
 
     is_used: Optional[bool]
