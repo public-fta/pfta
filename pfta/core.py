@@ -717,6 +717,7 @@ class Object:
 
     @memoise('computed_expected_probabilities')
     def compute_expected_probabilities(self) -> list[float]:
+        assert self.flattened_indexer is not None
         return [
             statistics.mean(self.computed_probabilities[self.flattened_indexer.get_slice(time_index)])
             for time_index in range(self.flattened_indexer.time_count)
@@ -724,6 +725,7 @@ class Object:
 
     @memoise('computed_expected_intensities')
     def compute_expected_intensities(self) -> list[float]:
+        assert self.flattened_indexer is not None
         return [
             statistics.mean(self.computed_intensities[self.flattened_indexer.get_slice(time_index)])
             for time_index in range(self.flattened_indexer.time_count)
@@ -731,20 +733,24 @@ class Object:
 
     @memoise('computed_expected_rates')
     def compute_expected_rates(self) -> list[float]:
+        assert self.flattened_indexer is not None
         return [
             statistics.mean(self.computed_rates[self.flattened_indexer.get_slice(time_index)])
             for time_index in range(self.flattened_indexer.time_count)
         ]
 
     def get_computed_probability(self, time_index: int, sample_index: int) -> float:
+        assert self.flattened_indexer is not None
         flattened_index = self.flattened_indexer.get_index(time_index, sample_index)
         return self.computed_probabilities[flattened_index]
 
     def get_computed_intensity(self, time_index: int, sample_index: int) -> float:
+        assert self.flattened_indexer is not None
         flattened_index = self.flattened_indexer.get_index(time_index, sample_index)
         return self.computed_intensities[flattened_index]
 
     def get_computed_rate(self, time_index: int, sample_index: int) -> float:
+        assert self.flattened_indexer is not None
         flattened_index = self.flattened_indexer.get_index(time_index, sample_index)
         return self.computed_rates[flattened_index]
 
