@@ -1099,6 +1099,9 @@ class Gate(Object):
             'intensity_importance',
         ]
 
+        assert self.computed_expression is not None
+        assert self.flattened_indexer is not None
+
         terms = self.computed_expression.terms
         flattened_index = self.flattened_indexer.get_index
         q = computational_cache.term_probability
@@ -1139,8 +1142,10 @@ class Gate(Object):
             'risk_reduction_worth',
         ]
 
+        assert self.flattened_indexer is not None
+        assert (gate_expression := self.computed_expression) is not None
+
         partial_from_boolean_from_event_index = self.get_partials_from_event_index()
-        gate_expression = self.computed_expression
         flattened_index = self.flattened_indexer.get_index
         q = computational_cache.expression_probability
 
