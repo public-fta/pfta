@@ -1107,7 +1107,7 @@ class Gate(Object):
 
         data = [
             [
-                format_cut_set(tuple(events[index].id_ for index in term.event_indices())),
+                format_cut_set(tuple(cast(str, events[index].id_) for index in term.event_indices())),
                 term.order(),
                 time, sample_index,
                 q_term := q(term, i),
