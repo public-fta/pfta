@@ -166,7 +166,7 @@ class FaultTree:
             raise ImplementationError(f'bad class {class_}')
 
         # Fault tree property extraction
-        times = cast(list[float], fault_tree_properties.get('times'))
+        times = cast(Optional[list[float]], fault_tree_properties.get('times'))
         time_unit = cast(str, fault_tree_properties.get('time_unit'))
         times_raw = cast(list[str], fault_tree_properties.get('times_raw'))
         times_line_number = cast(int, fault_tree_properties.get('times_line_number'))
@@ -348,7 +348,7 @@ class FaultTree:
         }
 
     @staticmethod
-    def validate_times(times: list[float], times_raw: list[str], times_line_number: int,
+    def validate_times(times: Optional[list[float]], times_raw: list[str], times_line_number: int,
                        unset_property_line_number: int):
         if times is None:
             raise UnsetPropertyException(
