@@ -1053,6 +1053,8 @@ class Gate(Object):
 
     @memoise('computed_probabilities')
     def compute_probabilities(self, computational_cache: ComputationalCache) -> list[float]:
+        assert self.computed_expression is not None
+        assert self.flattened_indexer is not None
         return [
             computational_cache.expression_probability(self.computed_expression, flattened_index)
             for flattened_index in range(self.flattened_indexer.flattened_size)
@@ -1060,6 +1062,8 @@ class Gate(Object):
 
     @memoise('computed_intensities')
     def compute_intensities(self, computational_cache: ComputationalCache) -> list[float]:
+        assert self.computed_expression is not None
+        assert self.flattened_indexer is not None
         return [
             computational_cache.expression_intensity(self.computed_expression, flattened_index)
             for flattened_index in range(self.flattened_indexer.flattened_size)
