@@ -460,12 +460,12 @@ class FaultTree:
             gate.flattened_indexer = flattened_indexer
 
     @staticmethod
-    def determine_actual_model_types(events: list['Event'], model_from_id: dict[str, 'Model']):
+    def determine_actual_model_types(events: list['Event'], model_from_id: dict[Optional[str], 'Model']):
         for event in events:
             event.determine_actual_model_type(model_from_id)
 
     @staticmethod
-    def generate_parameter_samples(events: list['Event'], model_from_id: dict[str, 'Model'],
+    def generate_parameter_samples(events: list['Event'], model_from_id: dict[Optional[str], 'Model'],
                                    seed: str, flattened_size: int):
         random.seed(seed, version=2)
 
@@ -832,12 +832,13 @@ class Event(Object):
         )
 
     @memoise('actual_model_type')
-    def determine_actual_model_type(self, model_from_id: dict[str, Model]) -> ModelType:
+    def determine_actual_model_type(self, model_from_id: dict[Optional[str], Model]) -> ModelType:
         model_owner = model_from_id.get(self.model_id, self)
-        return model_owner.model_type
+        assert (model_type := model_owner.model_type) is not None
+        return model_type
 
     @memoise('parameter_samples')
-    def generate_parameter_samples(self, model_from_id: dict[str, Model],
+    def generate_parameter_samples(self, model_from_id: dict[Optional[str], Model],
                                    flattened_size: int) -> dict[str, list[float]]:
         model_owner = model_from_id.get(self.model_id, self)
         model_dict = model_owner.model_dict
