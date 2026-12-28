@@ -753,7 +753,7 @@ class Event(Object):
     index: int
     label: Optional[str]
     comment: Optional[str]
-    model_id: str
+    model_id: Optional[str]
     model_id_line_number: int
     appearance: EventAppearance
 
