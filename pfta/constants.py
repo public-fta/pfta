@@ -3,7 +3,7 @@
 
 Shared constants.
 
-**Copyright 2025 Conway.**
+**Copyright 2025--2026 Conway.**
 Licensed under the GNU General Public License v3.0 (GPL-3.0-only).
 This is free software with NO WARRANTY etc. etc., see LICENSE.
 """
@@ -43,6 +43,11 @@ class ModelType(enum.Enum):
     CONSTANT_RATE = 1
     TRUE = 2
     FALSE = 3
+
+
+class SamplingType(enum.Enum):
+    SHARED = 0
+    INDEPENDENT = 1
 
 
 class SymbolType(enum.Enum):
