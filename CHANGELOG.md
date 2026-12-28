@@ -3,6 +3,9 @@
 
 ## [Unreleased]
 
+
+## [v0.4.1] Christmas 2026 fixes (2026-12-28)
+
 - Fixed missing guard against empty `times` (specified as a lone comma)
 - Fixed XML escape should only permit `&amp;`, `&lt;`, `&gt;`, `&apos;`, `&quot;` as named entities
 - Fixed typo in comment for `gcd(AB, B, BCD, BD)` test
@@ -60,7 +63,8 @@
 - First reasonably working version. Vote gates yet to be implemented.
 
 
-[Unreleased]: https://github.com/public-fta/pfta/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/public-fta/pfta/compare/v0.4.1...HEAD
+[v0.4.1]: https://github.com/public-fta/pfta/compare/v0.4.0...v0.4.1
 [v0.4.0]: https://github.com/public-fta/pfta/compare/v0.3.2...v0.4.0
 [v0.3.2]: https://github.com/public-fta/pfta/compare/v0.3.1...v0.3.2
 [v0.3.1]: https://github.com/public-fta/pfta/compare/v0.3.0...v0.3.1
