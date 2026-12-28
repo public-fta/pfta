@@ -3,6 +3,9 @@
 
 ## [Unreleased]
 
+
+## [v0.4.2] Christmas 2026 fixes (2026-12-28)
+
 **NOTE:** v0.4.1 was cancelled because [`actions/download-artifact` documentation is a piece of shit][download-artifact-v5]
 
 ~~## [v0.4.1] Christmas 2026 fixes (2026-12-28)~~
@@ -64,7 +67,8 @@
 - First reasonably working version. Vote gates yet to be implemented.
 
 
-[Unreleased]: https://github.com/public-fta/pfta/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/public-fta/pfta/compare/v0.4.2...HEAD
+[v0.4.2]: https://github.com/public-fta/pfta/compare/v0.4.0...v0.4.2
 [v0.4.0]: https://github.com/public-fta/pfta/compare/v0.3.2...v0.4.0
 [v0.3.2]: https://github.com/public-fta/pfta/compare/v0.3.1...v0.3.2
 [v0.3.1]: https://github.com/public-fta/pfta/compare/v0.3.0...v0.3.1
