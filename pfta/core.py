@@ -1070,7 +1070,7 @@ class Gate(Object):
         ]
 
     def get_partials_from_event_index(self) -> dict[int, dict[bool, Expression]]:
-        expression = self.computed_expression
+        assert (expression := self.computed_expression) is not None
 
         implicated_event_indices = set(
             index
