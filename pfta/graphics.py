@@ -671,9 +671,9 @@ def escape_xml(text: str) -> str:
             &
             (?!
                 (?:
-                    [a-z]{1,31}          # up to 31 letters in a name <https://html.spec.whatwg.org/entities.json>
-                    | \# [0-9]{1,7}      # up to 7 decimal digits in a code point
-                    | \# x[0-9a-f]{1,6}  # up to 6 hexadecimal digits in a code point
+                    amp | lt | gt | apos | quot  # named entities in XML
+                    | \# [0-9]{1,7}              # up to 7 decimal digits in a code point
+                    | \# x[0-9a-f]{1,6}          # up to 6 hexadecimal digits in a code point
                 )
                 ;
             )

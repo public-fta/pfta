@@ -4,6 +4,7 @@
 ## [Unreleased]
 
 - Fixed missing guard against empty `times` (specified as a lone comma)
+- Fixed XML escape should only permit `&amp;`, `&lt;`, `&gt;`, `&apos;`, `&quot;` as named entities
 - Fixed typo in comment for `gcd(AB, B, BCD, BD)` test
 - Fixed typing issues (mostly with assertions)
 

@@ -17,6 +17,7 @@ class TestGraphics(unittest.TestCase):
     def test_escape_xml(self):
         self.assertEqual(escape_xml('&<>'), '&amp;&lt;&gt;')
         self.assertEqual(escape_xml('&amp;'), '&amp;')
+        self.assertEqual(escape_xml('&nbsp;'), '&amp;nbsp;')  # not an XML entity
         self.assertEqual(escape_xml('&lt;'), '&lt;')
         self.assertEqual(escape_xml('&gt;'), '&gt;')
         self.assertEqual(escape_xml('&&amp;'), '&amp;&amp;')
