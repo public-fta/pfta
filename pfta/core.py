@@ -708,6 +708,8 @@ class Object:
 
     @memoise('computed_rates')
     def compute_rates(self) -> list[float]:
+        assert self.computed_probabilities is not None
+        assert self.computed_intensities is not None
         return [
             robust_divide(omega, 1 - q)
             for q, omega in zip(self.computed_probabilities, self.computed_intensities)
