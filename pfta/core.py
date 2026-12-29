@@ -19,7 +19,10 @@ from pfta.computation import (
     ComputationalCache,
     constant_rate_model_probability, constant_rate_model_intensity,
 )
-from pfta.constants import EventAppearance, GateType, ModelType, VALID_KEY_COMBOS_FROM_MODEL_TYPE, VALID_MODEL_KEYS
+from pfta.constants import (
+    EventAppearance, GateType, ModelType, SamplingType,
+    VALID_KEY_COMBOS_FROM_MODEL_TYPE, VALID_MODEL_KEYS,
+)
 from pfta.parsing import (
     parse_lines, parse_paragraphs, parse_assemblies,
     parse_fault_tree_properties, parse_model_properties, parse_event_properties, parse_gate_properties,
@@ -561,12 +564,15 @@ class Model:
     comment: str
     model_type: ModelType
     model_dict: dict[str, Distribution]
+    sampling_type: SamplingType
+    shared_samples_from_parameter: Optional[dict[str, list[float]]]
     is_used: Optional[bool]
 
     def __init__(self, id_: str, properties: dict[str, Any]):
         label = cast(str, properties.get('label'))
         comment = cast(str, properties.get('comment'))
         model_type = cast(Optional[ModelType], properties.get('model_type'))
+        sampling_type = cast(SamplingType, properties.get('sampling_type', SamplingType.SHARED))
         unset_property_line_number = cast(int, properties.get('unset_property_line_number'))
 
         model_dict = Model.extract_model_dict(properties)
@@ -581,16 +587,28 @@ class Model:
         self.id_ = id_
         self.label = label
         self.comment = comment
+        self.sampling_type = sampling_type
 
         # Indirect fields
         self.model_type = model_type
         self.model_dict = model_dict
 
         # Fields to be set by fault tree
+        self.shared_samples_from_parameter = None
         self.is_used = None
 
     def __repr__(self):
         return natural_repr(self, omitted_attributes=('label', 'comment'))
+
+    @memoise('shared_samples_from_parameter')
+    def generate_parameter_samples_memoised(self, flattened_size: int) -> dict[str, list[float]]:
+        return Model.generate_parameter_samples_fresh(self.model_dict, flattened_size)
+
+    def generate_parameter_samples(self, flattened_size: int) -> dict[str, list[float]]:
+        if self.sampling_type == SamplingType.SHARED:
+            return self.generate_parameter_samples_memoised(flattened_size)
+
+        return Model.generate_parameter_samples_fresh(self.model_dict, flattened_size)
 
     @staticmethod
     def extract_model_dict(properties: dict[str, Any]) -> dict[str, Distribution]:
@@ -633,7 +651,8 @@ class Model:
             raise InvalidModelKeyComboException(unset_property_line_number, message, explainer)
 
     @staticmethod
-    def generate_parameter_samples(model_dict: dict[str, Distribution], flattened_size: int) -> dict[str, list[float]]:
+    def generate_parameter_samples_fresh(model_dict: dict[str, Distribution],
+                                         flattened_size: int) -> dict[str, list[float]]:
         samples_from_parameter = {}
 
         for parameter, distribution in model_dict.items():
@@ -842,17 +861,24 @@ class Event(Object):
 
     @memoise('actual_model_type')
     def determine_actual_model_type(self, model_from_id: dict[Optional[str], Model]) -> ModelType:
-        model_owner = model_from_id.get(self.model_id, self)
-        assert model_owner.model_type is not None
-        return model_owner.model_type
+        try:
+            model = model_from_id[self.model_id]
+        except KeyError:
+            assert self.model_type is not None
+            return self.model_type
+
+        return model.model_type
 
     @memoise('parameter_samples')
     def generate_parameter_samples(self, model_from_id: dict[Optional[str], Model],
                                    flattened_size: int) -> dict[str, list[float]]:
-        model_owner = model_from_id.get(self.model_id, self)
-        model_dict = model_owner.model_dict
+        try:
+            model = model_from_id[self.model_id]
+        except KeyError:
+            assert self.model_id is None
+            return Model.generate_parameter_samples_fresh(self.model_dict, flattened_size)  # sampling cannot be Shared
 
-        return Model.generate_parameter_samples(model_dict, flattened_size)
+        return model.generate_parameter_samples(flattened_size)  # sampling may be Shared or Independent
 
     @memoise('computed_expression')
     def compute_expression(self) -> Expression:

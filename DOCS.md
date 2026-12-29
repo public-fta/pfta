@@ -54,6 +54,7 @@ Model: <identifier>
 - model_type: Fixed
 - probability: <float> | <distribution>  (mandatory)
 - intensity: <float> | <distribution>    (mandatory)
+- sampling_type: Shared | Independent    (optional; default `Shared`)
 ```
 
 Events using a fixed model have their failure quantities computed as
@@ -74,6 +75,7 @@ Model: <identifier>
 - model_type: ConstantRate
 - failure_rate | mean_failure_time: <float> | <distribution>  (mandatory)
 - repair_rate | mean_repair_time: <float> | <distribution>    (mandatory)
+- sampling_type: Shared | Independent                         (optional; default `Shared`)
 ```
 
 Events using a constant-rate model have their failure quantities computed as

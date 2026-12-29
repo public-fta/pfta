@@ -3,6 +3,17 @@
 
 ## [Unreleased]
 
+Added optional model property `sampling_type: Shared | Independent`.
+**This is a breaking change for any fault tree in which multiple events
+share a failure model that has at least one distributional parameter.**
+
+- The default is `sampling_type: Shared`
+  (failure model parameters are sampled once and shared between all events that use the model).
+- Explicitly set `sampling_type: Independent` to get the behaviour of v0.4.2 or earlier
+  (failure model parameters get sampled independently for each event that uses the model).
+
+Many thanks to Phil Cook for his input on this topic.
+
 
 ## [v0.4.2] Christmas 2026 fixes (2026-12-28)
 

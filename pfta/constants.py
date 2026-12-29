@@ -3,7 +3,7 @@
 
 Shared constants.
 
-**Copyright 2025 Conway.**
+**Copyright 2025--2026 Conway.**
 Licensed under the GNU General Public License v3.0 (GPL-3.0-only).
 This is free software with NO WARRANTY etc. etc., see LICENSE.
 """
@@ -43,6 +43,11 @@ class ModelType(enum.Enum):
     CONSTANT_RATE = 1
     TRUE = 2
     FALSE = 3
+
+
+class SamplingType(enum.Enum):
+    SHARED = 0
+    INDEPENDENT = 1
 
 
 class SymbolType(enum.Enum):
@@ -123,12 +128,19 @@ VALID_MODEL_KEYS = tuple({
 })
 MODEL_TYPE_EXPLAINER = f'Recognised model types are {natural_join_backticks(VALID_MODEL_TYPES)}'
 
+SAMPLING_TYPE_FROM_STRING = {
+    'Shared': SamplingType.SHARED,
+    'Independent': SamplingType.INDEPENDENT,
+}
+VALID_SAMPLING_TYPES = tuple(SAMPLING_TYPE_FROM_STRING.keys())
+SAMPLING_TYPE_EXPLAINER = f'Recognised sampling types are {natural_join_backticks(VALID_SAMPLING_TYPES)}.'
+
 VALID_KEYS_FROM_CLASS = {
     'FaultTree': (
         'times', 'time_unit', 'seed', 'sample_size', 'computational_order', 'computational_tolerance',
         'significant_figures', 'scientific_exponent',
     ),
-    'Model': ('label', 'comment', 'model_type', *VALID_MODEL_KEYS),
+    'Model': ('label', 'comment', 'model_type', *VALID_MODEL_KEYS, 'sampling_type'),
     'Event': ('label', 'comment', 'model_type', *VALID_MODEL_KEYS, 'model', 'appearance'),
     'Gate': ('label', 'comment', 'is_paged', 'type', 'inputs'),
 }

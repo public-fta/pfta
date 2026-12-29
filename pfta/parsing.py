@@ -19,6 +19,7 @@ from pfta.constants import (
     EVENT_APPEARANCE_FROM_STRING, EVENT_APPEARANCE_EXPLAINER,
     GATE_TYPE_EXPLAINER,
     MODEL_TYPE_FROM_STRING, VALID_MODEL_KEYS, MODEL_TYPE_EXPLAINER,
+    SAMPLING_TYPE_FROM_STRING, SAMPLING_TYPE_EXPLAINER,
     VALID_KEYS_FROM_CLASS, KEY_EXPLAINER_FROM_CLASS,
     VALID_ID_REGEX, ID_EXPLAINER,
     DISTRIBUTION_CLASS_AND_PARAMETERS_FROM_NAME, DISTRIBUTION_EXPLAINER,
@@ -64,6 +65,10 @@ class InvalidIntegerException(FaultTreeTextException):
 
 
 class InvalidModelTypeException(FaultTreeTextException):
+    pass
+
+
+class InvalidSamplingTypeException(FaultTreeTextException):
     pass
 
 
@@ -405,6 +410,13 @@ def parse_model_properties(parsed_assembly: ParsedAssembly) -> dict[str, Any]:
                 properties[key] = parse_distribution(value, parsed_line.number)
             except (InvalidFloatException, InvalidDistributionException) as exception:
                 raise InvalidDistributionException(parsed_line.number, exception.message, exception.explainer)
+            continue
+
+        if key == 'sampling_type':
+            try:
+                properties['sampling_type'] = SAMPLING_TYPE_FROM_STRING[value]
+            except KeyError:
+                raise InvalidSamplingTypeException(parsed_line.number, f'invalid value `{value}`', SAMPLING_TYPE_EXPLAINER)
             continue
 
         raise ImplementationError(f'bad key `{key}`')
