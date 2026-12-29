@@ -3,6 +3,9 @@
 
 ## [Unreleased]
 
+
+## [v0.5.0] Shared model sampling (2026-12-29)
+
 Added optional model property `sampling_type: Shared | Independent`.
 **This is a breaking change for any fault tree in which multiple events
 share a failure model that has at least one distributional parameter.**
@@ -78,7 +81,8 @@ Many thanks to Phil Cook for his input on this topic.
 - First reasonably working version. Vote gates yet to be implemented.
 
 
-[Unreleased]: https://github.com/public-fta/pfta/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/public-fta/pfta/compare/v0.5.0...HEAD
+[v0.5.0]: https://github.com/public-fta/pfta/compare/v0.4.2...v0.5.0
 [v0.4.2]: https://github.com/public-fta/pfta/compare/v0.4.0...v0.4.2
 [v0.4.0]: https://github.com/public-fta/pfta/compare/v0.3.2...v0.4.0
 [v0.3.2]: https://github.com/public-fta/pfta/compare/v0.3.1...v0.3.2
